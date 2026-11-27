@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Contributor Experience",
+      "status": "In progress",
+      "recentActivity": "Updated the getting-started guide",
+      "priority": "High",
+      "summary": "Make it easier for new contributors to find their first task and get set up."
+    },
+    {
+      "name": "Build Pipeline",
+      "owner": "Build Engineering",
+      "status": "On track",
+      "recentActivity": "Added checks to the main build workflow",
+      "priority": "Medium",
+      "summary": "Improve build feedback so teams can identify issues sooner."
+    },
+    {
+      "name": "API Documentation",
+      "owner": "Documentation",
+      "status": "Needs attention",
+      "recentActivity": "Reviewed the endpoint reference for accuracy",
+      "priority": "High",
+      "summary": "Keep API guidance clear, accurate, and useful to integrators."
+    }
+  ]
+}

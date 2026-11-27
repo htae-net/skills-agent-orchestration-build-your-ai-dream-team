@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project status, ownership, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="dashboard-eyebrow">Team overview</p>
+        <h1>Project Pulse</h1>
+        <p>A clear snapshot of what teams are working on and what needs attention.</p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <div class="dashboard-summary" aria-live="polite">
+          <h2 id="projects-heading">Projects</h2>
+          <p id="project-count">Loading projects…</p>
+        </div>
+        <p class="loading-state" id="loading-state" role="status">Loading project data…</p>
+        <div class="project-grid" id="project-grid" aria-live="polite"></div>
+        <p class="empty-state" id="empty-state" hidden>No projects to show yet.</p>
+        <p class="error-state" id="error-state" role="alert" hidden>Project data could not be loaded. Please try again later.</p>
+      </section>
+    </main>
+
+    <script>
+      const projectGrid = document.querySelector("#project-grid");
+      const projectCount = document.querySelector("#project-count");
+      const loadingState = document.querySelector("#loading-state");
+      const emptyState = document.querySelector("#empty-state");
+      const errorState = document.querySelector("#error-state");
+
+      function addTextElement(parent, tagName, className, text) {
+        const element = document.createElement(tagName);
+        if (className) element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      }
+
+      function normalizeClassValue(value) {
+        return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+        addTextElement(header, "h3", "", project.name);
+        addTextElement(header, "p", "project-card__meta", `Owner: ${project.owner}`);
+        card.append(header);
+
+        const badges = document.createElement("div");
+        badges.className = "project-card__meta";
+        addTextElement(badges, "span", `status-badge status-badge--${normalizeClassValue(project.status)}`, `Status: ${project.status}`);
+        addTextElement(badges, "span", `priority-badge priority-badge--${normalizeClassValue(project.priority)}`, `Priority: ${project.priority}`);
+        card.append(badges);
+
+        addTextElement(card, "p", "activity", `Recent activity: ${project.recentActivity}`);
+        if (typeof project.summary === "string" && project.summary.trim()) {
+          addTextElement(card, "p", "project-summary", project.summary);
+        }
+
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) throw new Error("Project data request failed");
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array");
+          }
+
+          const projects = data.projects.filter((project) =>
+            project &&
+            ["name", "owner", "status", "recentActivity", "priority"].every(
+              (field) => typeof project[field] === "string" && project[field].trim()
+            )
+          );
+          loadingState.hidden = true;
+
+          if (projects.length === 0) {
+            projectCount.textContent = "0 projects";
+            emptyState.hidden = false;
+            return;
+          }
+
+          projectCount.textContent = `${projects.length} ${projects.length === 1 ? "project" : "projects"}`;
+          const cards = document.createDocumentFragment();
+          projects.forEach((project) => cards.append(createProjectCard(project)));
+          projectGrid.append(cards);
+        } catch {
+          loadingState.hidden = true;
+          projectCount.textContent = "Projects unavailable";
+          errorState.hidden = false;
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
